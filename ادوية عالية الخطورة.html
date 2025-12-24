@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دكتورة أسماء الشاذلي | فحص الأدوية عالية الخطورة</title>
+    <!-- استيراد خط عربي جميل من جوجل -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- استيراد مكتبة أيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #007bb5; /* لون طبي أزرق */
+            --secondary-color: #f0f8ff;
+            --danger-color: #c0392b;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --text-color: #333;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f4f7f6;
+            color: var(--text-color);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* تنسيق الهيدر */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), #005f8d);
+            color: var(--white);
+            padding: 2.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            font-size: 2.4rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        header .icon-header {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* تنسيق المحتوى الرئيسي */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 900px;
+            margin: -30px auto 2rem;
+            padding: 0 1rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .search-container {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px 25px;
+            padding-left: 55px; /* مكان للأيقونة */
+            font-size: 1.2rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.3s ease;
+            outline: none;
+            background-color: #f9f9f9;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 5px rgba(0, 123, 181, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #aaa;
+            font-size: 1.2rem;
+        }
+
+        button {
+            background: linear-gradient(to left, var(--primary-color), #006999);
+            color: var(--white);
+            border: none;
+            padding: 14px 50px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 123, 181, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 123, 181, 0.4);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* منطقة النتائج */
+        #result-area {
+            margin-top: 2.5rem;
+            display: none; /* مخفي افتراضياً */
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-card {
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: right;
+            border-right: 6px solid;
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .result-danger {
+            background-color: #fff5f5;
+            border-color: var(--danger-color);
+        }
+        .result-danger .result-title { color: var(--danger-color); }
+
+        .result-safe {
+            background-color: #f0fff4;
+            border-color: var(--success-color);
+        }
+        .result-safe .result-title { color: var(--success-color); }
+
+        .result-title {
+            font-weight: 800;
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .result-body {
+            font-size: 1.15rem;
+            color: #444;
+            margin-bottom: 1.5rem;
+        }
+
+        .source-tag {
+            display: inline-block;
+            background-color: #e8e8e8;
+            color: #444;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 1px solid #ddd;
+        }
+
+        /* معلومات إضافية */
+        .info-section {
+            margin-top: 3rem;
+            background: linear-gradient(to bottom right, #eef6fa, #fff);
+            padding: 2rem;
+            border-radius: 15px;
+            border: 1px solid #d1e3ed;
+            text-align: right;
+        }
+        
+        .info-section h3 {
+            color: var(--primary-color);
+            margin-bottom: 0.8rem;
+            font-size: 1.4rem;
+        }
+
+        footer {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            text-align: center;
+            padding: 2rem;
+            margin-top: auto;
+            font-size: 0.95rem;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* للجوال */
+        @media (max-width: 600px) {
+            header { padding: 2rem 1rem 3rem; }
+            header h1 { font-size: 1.8rem; }
+            .search-container { padding: 1.5rem; margin-top: -40px; }
+            button { width: 100%; justify-content: center; }
+            .result-title { font-size: 1.3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="icon-header"><i class="fa-solid fa-user-doctor"></i></div>
+        <h1>دكتورة أسماء الشاذلي</h1>
+        <p>نظام التحقق من الأدوية عالية الخطورة (High-Alert Medications)</p>
+        <p style="font-size: 0.9rem; margin-top: 5px; opacity: 0.8;">وفقاً لمعايير معهد ممارسات الدواء الآمن (ISMP)</p>
+    </header>
+
+    <main>
+        <div class="search-container">
+            <h2 style="margin-bottom: 1rem; color: #444;">قاعدة البيانات الذكية</h2>
+            <p style="margin-bottom: 2rem; color: #666;">ابحث عن أي دواء للتأكد من تصنيفه (الاسم العلمي أو التجاري)</p>
+            
+            <div class="input-group">
+                <input type="text" id="drugInput" placeholder="أدخل اسم الدواء... مثال: Insulin, Warfarin" onkeypress="handleEnter(event)">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            </div>
+            
+            <button onclick="searchDrug()">
+                <i class="fa-solid fa-search"></i>
+                ابحــث الآن
+            </button>
+
+            <div id="result-area">
+                <!-- ستظهر النتيجة هنا -->
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3><i class="fa-solid fa-circle-info"></i> عن تصنيف ISMP</h3>
+            <p>يعتمد هذا الموقع على قوائم <strong>Institute for Safe Medication Practices (ISMP)</strong> للأدوية عالية الخطورة. هذه الأدوية تتطلب احتياطات خاصة عند التخزين، الوصف، والتحضير، لأن الخطأ فيها قد يؤدي لعواقب وخيمة على المريض.</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>جميع الحقوق محفوظة &copy; 2025 - دكتورة أسماء الشاذلي</p>
+        <p style="font-size: 0.85rem; margin-top: 8px; opacity: 0.7;">
+            المعلومات مستندة إلى تحديثات ISMP List of High-Alert Medications.
+            <br>
+            تنبيه: هذه الأداة للمساعدة فقط ولا تغني عن الحكم المهني السريري.
+        </p>
+    </footer>
+
+    <script>
+        /**
+         * قاعدة بيانات موسعة تعتمد على فئات ISMP High-Alert Medications
+         * تشمل الفئات: Agonists, Antagonists, Antiarrhythmics, Antithrombotics, Chemo, 
+         * Hypoglycemics, Inotropics, Insulins, Liposomal, Sedation, Narcotics, Neuromuscular, etc.
+         */
+        const drugsDatabase = [
+            // --- 1. Insulin & Hypoglycemics (السكري) ---
+            {
+                keywords: ["insulin", "انسولين", "إنسولين", "lantus", "humalog", "novorapid", "mixtard", "levemir", "toujeo", "actrapid", "tresiba", "apidra"],
+                details: "جميع أنواع الإنسولين (تحت الجلد أو الوريد) تعتبر عالية الخطورة. الخطأ يسبب هبوط سكر حاد أو ارتفاع خطير.",
+                source: "ISMP List - Insulin (All forms)"
+            },
+            {
+                keywords: ["sulfonylurea", "glyburide", "glipizide", "glimepiride", "daonil", "amaryl", "diamicron", "سلفونيليوريا"],
+                details: "خافضات السكر الفموية (مثل السلفونيليوريا) قد تسبب هبوط سكر حاد وطويل الأمد، خاصة لدى كبار السن.",
+                source: "ISMP List - Oral Hypoglycemics"
+            },
+            {
+                keywords: ["metformin", "ميتفورمين", "glucophage"],
+                // ميتفورمين وحده ليس عادة High Alert في قوائم ISMP الحادة إلا في سياقات خاصة، لكن نضعه كآمن نسبياً مقارنة بالأنسولين للتفريق
+                isSafe: true, 
+                details: "الميتفورمين يعتبر عموماً أكثر أماناً من الإنسولين والسلفونيليوريا فيما يخص هبوط السكر المباشر، ولكنه يتطلب حذر في حالات الكلى.",
+                source: "General Safety Profile"
+            },
+
+            // --- 2. Antithrombotics (مضادات التجلط) ---
+            {
+                keywords: ["heparin", "هيبارين", "unfractionated heparin"],
+                details: "الهيبارين (الوريدي) عالي الخطورة جداً بسبب تعقيد الجرعات وخطر النزيف.",
+                source: "ISMP List - Antithrombotics"
+            },
+            {
+                keywords: ["warfarin", "وارفارين", "marevan", "coumadin"],
+                details: "الوارفارين يتطلب متابعة دقيقة لتحليل INR نظراً للتداخلات الغذائية والدوائية الكثيرة وخطر النزيف.",
+                source: "ISMP List - Antithrombotics"
+            },
+            {
+                keywords: ["enoxaparin", "clexane", "كليكسان", "dalteparin", "fragmin", "low molecular weight heparin"],
+                details: "الهيبارين منخفض الوزن الجزيئي يتطلب حذراً في الجرعات خاصة مع مرضى الكلى، وخطأ الجرعة قد يسبب نزيفاً.",
+                source: "ISMP List - Antithrombotics"
+            },
+            {
+                keywords: ["rivaroxaban", "xarelto", "apixaban", "eliquis", "dabigatran", "pradaxa", "edoxaban", "doacs"],
+                details: "مضادات التجلط الفموية الحديثة (DOACs) تعتبر عالية الخطورة لخطر النزيف وعدم وجود ترياق سهل لبعضها.",
+                source: "ISMP List - Oral Antithrombotics"
+            },
+            {
+                keywords: ["alteplase", "tpa", "reteplase", "thrombolytics", "مذيبات الجلطة"],
+                details: "مذيبات الجلطة (Thrombolytics) عالية الخطورة جداً وتستخدم في العناية المركزة فقط.",
+                source: "ISMP List"
+            },
+
+            // --- 3. Electrolytes (الكهارل المركزة) ---
+            {
+                keywords: ["potassium chloride", "kcl", "بوتاسيوم", "كلوريد البوتاسيوم", "concentrated electrolyte"],
+                details: "كلوريد البوتاسيوم المركز (للحقن) يعتبر من أخطر الأدوية. الحقن المباشر يوقف القلب فوراً. يجب تخفيفه.",
+                source: "ISMP List - Concentrated Electrolytes"
+            },
+            {
+                keywords: ["magnesium sulfate", "سلفات الماغنسيوم", "magnesium", "mgso4"],
+                details: "سلفات الماغنسيوم (الحقن) تتطلب مراقبة للتنفس والانعكاسات العصبية، الجرعة الزائدة خطيرة.",
+                source: "ISMP List - IV Magnesium"
+            },
+            {
+                keywords: ["hypertonic saline", "sodium chloride 3%", "sodium chloride 20%", "محلول ملحي مركز", "صوديوم"],
+                details: "كلوريد الصوديوم مفرط التوتر (أعلى من 0.9%) عالي الخطورة وقد يسبب تلفاً عصبياً دائماً إذا أعطي بسرعة.",
+                source: "ISMP List - Hypertonic Sodium Chloride"
+            },
+
+            // --- 4. Chemotherapy (الكيماوي) ---
+            {
+                keywords: ["methotrexate", "ميثوتريكسات", "chemo", "كيماوي", "vincristine", "vinblastine", "doxorubicin", "cyclophosphamide", "fluorouracil"],
+                details: "جميع أدوية العلاج الكيماوي (فموي أو حقن) عالية الخطورة بسبب سميتها الخلوية العالية.",
+                source: "ISMP List - Chemotherapy"
+            },
+            {
+                keywords: ["methotrexate oral", "ميثوتريكسات أقراص"],
+                details: "الميثوتريكسات الفموي (للاستخدام غير السرطاني) عالي الخطورة جداً. يؤخذ عادة أسبوعياً وليس يومياً. الخطأ في التكرار قد يكون قاتلاً.",
+                source: "ISMP List - Oral Methotrexate"
+            },
+
+            // --- 5. Opioids & Narcotics (المخدرات والمسكنات القوية) ---
+            {
+                keywords: ["morphine", "مورفين", "mst"],
+                details: "المورفين (بجميع أشكاله) عالي الخطورة لخطر تثبيط التنفس.",
+                source: "ISMP List - Opioids"
+            },
+            {
+                keywords: ["fentanyl", "فنتانيل", "duragesic"],
+                details: "الفنتانيل (لصقات أو حقن) قوي جداً ويقاس بالميكروجرام. الخطأ البسيط قد يكون مميتاً.",
+                source: "ISMP List - Opioids"
+            },
+            {
+                keywords: ["hydromorphone", "dilaudid", "هايدرومورفون"],
+                details: "الهايدرومورفون أقوى بكثير من المورفين، والخلط بينهما خطأ شائع وقاتل.",
+                source: "ISMP List - Opioids"
+            },
+            {
+                keywords: ["pethidine", "meperidine", "بيثيدين"],
+                details: "البيثيدين يعتبر من الأفيونات عالية الخطورة.",
+                source: "ISMP List - Opioids"
+            },
+            {
+                keywords: ["tramadol", "ترامادول", "tramal"],
+                details: "الترامادول يعتبر من الأفيونات (Opioids) ويحمل مخاطر، وإن كان أقل قوة من المورفين إلا أنه يدرج ضمن القوائم الرقابية.",
+                source: "ISMP / Regulatory Lists"
+            },
+
+            // --- 6. Neuromuscular Blockers (مرخيات العضلات/الشلل) ---
+            {
+                keywords: ["succinylcholine", "rocuronium", "vecuronium", "atracurium", "cisatracurium", "scoline", "esmeron", "مرخيات عضلات"],
+                details: "مرخيات العضلات تسبب شللاً كاملاً بما في ذلك عضلات التنفس. قاتلة إذا أعطيت لمريض غير موضوع على جهاز تنفس.",
+                source: "ISMP List - Neuromuscular Blockers"
+            },
+
+            // --- 7. Adrenergic Agonists & Antagonists (أدوية القلب والعناية) ---
+            {
+                keywords: ["epinephrine", "adrenaline", "أدرينالين", "ابينفرين"],
+                details: "الأدرينالين (تحت الجلد أو الوريد) عالي الخطورة. يجب التمييز بدقة بين تركيزات 1:1000 و 1:10000.",
+                source: "ISMP List - Adrenergic Agonists"
+            },
+            {
+                keywords: ["norepinephrine", "levophed", "نورأدرينالين"],
+                details: "النورأدرينالين دواء رافع للضغط يستخدم في العناية، تسربه خارج الوريد يسبب نخر في الأنسجة.",
+                source: "ISMP List - IV Adrenergic Agonists"
+            },
+            {
+                keywords: ["dopamine", "دوبامين", "dobutamine", "دوبيوتامين"],
+                details: "أدوية مقوية لعضلة القلب ورافعة للضغط، تتطلب حسابات دقيقة جداً للجرعة.",
+                source: "ISMP List - IV Inotropes"
+            },
+            {
+                keywords: ["lidocaine", "xylocaine", "ليدوكايين"],
+                details: "ليدوكايين (الحقن الوريدي) يعتبر مضاد لاضطراب النظم وعالي الخطورة. (يختلف عن المخدر الموضعي البسيط).",
+                source: "ISMP List - IV Antiarrhythmics"
+            },
+            {
+                keywords: ["amiodarone", "cordarone", "أميودارون"],
+                details: "أميودارون (الوريدي) مضاد لاضطراب النظم يتطلب مراقبة دقيقة.",
+                source: "ISMP List - IV Antiarrhythmics"
+            },
+
+            // --- 8. Sedation (التهدئة والتخدير) ---
+            {
+                keywords: ["propofol", "diprivan", "بروبوفول"],
+                details: "البروبوفول مخدر عام وريدي، يتطلب مراقبة مستمرة للمجرى الهوائي.",
+                source: "ISMP List - IV General Anesthetics"
+            },
+            {
+                keywords: ["midazolam", "dormicum", "ميدازولام"],
+                details: "الميدازولام (الوريدي) مهدئ قوي قد يسبب توقف التنفس.",
+                source: "ISMP List - Moderate Sedation Agents"
+            },
+            {
+                keywords: ["ketamine", "كيتامين"],
+                details: "الكيتامين مخدر عام يستخدم بحذر شديد.",
+                source: "ISMP List - General Anesthetics"
+            },
+
+            // --- 9. Others ---
+            {
+                keywords: ["oxytocin", "syntocinon", "أوكسيتوسين", "طلق صناعي"],
+                details: "الأوكسيتوسين (الوريدي) يتطلب مضخة محاليل ومراقبة دقيقة لنبض الجنين وانقباضات الرحم.",
+                source: "ISMP List - IV Oxytocin"
+            },
+            {
+                keywords: ["digoxin", "lanoxin", "ديجوكسين"],
+                details: "الديجوكسين له هامش أمان ضيق (Narrow Therapeutic Index)، الجرعة الزائدة تسبب تسمم قلبي.",
+                source: "ISMP List (Specific settings)"
+            }
+        ];
+
+        function handleEnter(e) {
+            if(e.key === 'Enter'){
+                searchDrug();
+            }
+        }
+
+        function searchDrug() {
+            const input = document.getElementById('drugInput').value.toLowerCase().trim();
+            const resultArea = document.getElementById('result-area');
+            
+            // تنظيف النتائج السابقة
+            resultArea.style.display = 'none';
+            resultArea.innerHTML = '';
+            resultArea.className = ''; // reset classes
+
+            if (input === "") {
+                alert("الرجاء كتابة اسم الدواء أولاً للبحث");
+                return;
+            }
+
+            // البحث في قاعدة البيانات
+            let foundDrug = null;
+
+            for (let drug of drugsDatabase) {
+                // البحث الجزئي في الكلمات المفتاحية
+                const match = drug.keywords.some(keyword => input.includes(keyword) || keyword.includes(input));
+                if (match) {
+                    foundDrug = drug;
+                    break;
+                }
+            }
+
+            // عرض النتيجة
+            resultArea.style.display = 'block';
+
+            if (foundDrug) {
+                if (foundDrug.isSafe) {
+                     // حالة خاصة للأدوية المذكورة صراحة أنها آمنة نسبياً للمقارنة
+                     resultArea.innerHTML = `
+                        <div class="result-card result-safe">
+                            <div class="result-title">
+                                <i class="fa-solid fa-shield-heart"></i>
+                                دواء بملف أمان جيد نسبياً
+                            </div>
+                            <div class="result-body">
+                                ${foundDrug.details}
+                            </div>
+                            <div class="source-tag">المصدر: ${foundDrug.source}</div>
+                        </div>
+                    `;
+                } else {
+                    // دواء عالي الخطورة
+                    resultArea.innerHTML = `
+                        <div class="result-card result-danger">
+                            <div class="result-title">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                تنبيه: دواء عالي الخطورة (High-Alert)
+                            </div>
+                            <div class="result-body">
+                                ${foundDrug.details}
+                            </div>
+                            <div class="source-tag">المصدر: ${foundDrug.source}</div>
+                        </div>
+                    `;
+                }
+            } else {
+                // غير موجود في القائمة
+                resultArea.innerHTML = `
+                    <div class="result-card result-safe" style="border-color: #95a5a6; background-color: #f9f9f9;">
+                        <div class="result-title" style="color: #7f8c8d;">
+                            <i class="fa-solid fa-circle-question"></i>
+                            غير مدرج في قائمة المخاطر العالية الحالية
+                        </div>
+                        <div class="result-body">
+                            <p>لم يتم العثور على "<strong>${input}</strong>" ضمن القائمة المحددة للأدوية عالية الخطورة (ISMP High-Alert List) في قاعدة البيانات هذه.</p>
+                            <p style="font-size: 0.9rem; margin-top: 10px;">هذا لا يعني أن الدواء خالٍ من المخاطر تماماً، بل يعني أنه ليس ضمن فئة "عالية الخطورة" الأكثر حرجاً، أو أن الاسم يحتاج تدقيق إملائي.</p>
+                        </div>
+                        <div class="source-tag">المصدر: قاعدة بيانات الموقع (ISMP Based)</div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
